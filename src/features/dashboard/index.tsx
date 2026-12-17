@@ -6,7 +6,6 @@ import {
   Gauge,
   RefreshCw,
   ExternalLink,
-  PlusCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,8 +25,8 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
 
-// Remplace par l'URL publique réelle du site vitrine Pix'nMotion
-const SITE_URL = 'https://pixnmotion.com'
+// Remplace par l'URL publique réelle du site vitrine Pix'nMotion (ex: https://pixnmotion.vercel.app)
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://pixnmotion.com'
 
 interface LighthouseScores {
   performance: number | null
@@ -60,31 +59,52 @@ export function Dashboard() {
     setAuditError(null)
 
     try {
-      const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
-        SITE_URL
-      )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO`
+      const params = new URLSearchParams({
+        url: SITE_URL,
+        strategy: 'mobile',
+      })
+      params.append('category', 'PERFORMANCE')
+      params.append('category', 'ACCESSIBILITY')
+      params.append('category', 'BEST_PRACTICES')
+      params.append('category', 'SEO')
 
-      const res = await fetch(endpoint)
+      const res = await fetch(
+        `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`
+      )
+
       if (!res.ok) {
-        throw new Error('Impossible de récupérer le rapport PageSpeed.')
+        const errorBody = await res.json().catch(() => null)
+        const apiMessage = errorBody?.error?.message
+        throw new Error(
+          apiMessage ||
+            `Réponse PageSpeed invalide (code ${res.status}). Vérifie que ${SITE_URL} est bien en ligne.`
+        )
       }
 
       const data = await res.json()
       const categories = data?.lighthouseResult?.categories
 
+      if (!categories) {
+        throw new Error('Aucun score retourné par Lighthouse pour cette URL.')
+      }
+
       const toScore = (val?: number) =>
         typeof val === 'number' ? Math.round(val * 100) : null
 
       setLighthouse({
-        performance: toScore(categories?.performance?.score),
-        accessibility: toScore(categories?.accessibility?.score),
-        bestPractices: toScore(categories?.['best-practices']?.score),
-        seo: toScore(categories?.seo?.score),
+        performance: toScore(categories.performance?.score),
+        accessibility: toScore(categories.accessibility?.score),
+        bestPractices: toScore(categories['best-practices']?.score),
+        seo: toScore(categories.seo?.score),
         checkedAt: new Date().toLocaleString('fr-FR'),
       })
-    } catch {
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Impossible d'exécuter l'audit en direct."
       setAuditError(
-        "Audit en direct indisponible (vérifie que l'URL publique est accessible ou consulte PageSpeed Insights)."
+        `${message} Tu peux aussi ouvrir l'analyse complète via le bouton PageSpeed.`
       )
     } finally {
       setIsAuditing(false)
@@ -131,14 +151,6 @@ export function Dashboard() {
             <p className='text-sm text-muted-foreground'>
               Suivi des contenus photo/vidéo, demandes de devis et visibilité du site.
             </p>
-          </div>
-          <div className='flex items-center space-x-2'>
-            <Button asChild>
-              <a href='#ajouter-medias'>
-                <PlusCircle className='mr-2 h-4 w-4' />
-                Ajouter des médias
-              </a>
-            </Button>
           </div>
         </div>
 
@@ -298,6 +310,9 @@ export function Dashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent className='space-y-4'>
+                {auditError && (
+                  <p className='text-xs text-amber-400'>{auditError}</p>
+                )}
                 <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
                   {metrics.map((item) => (
                     <div
