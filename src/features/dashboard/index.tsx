@@ -258,7 +258,7 @@ export function Dashboard() {
 const topNav = [
   {
     title: "Vue d'ensemble",
-    href: 'dashboard/overview',
+    href: '/',
     isActive: true,
     disabled: false,
   },
