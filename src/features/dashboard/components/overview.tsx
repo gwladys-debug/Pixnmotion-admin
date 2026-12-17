@@ -44,7 +44,7 @@ export function Overview() {
         />
         <Tooltip
           cursor={{ fill: 'hsl(var(--muted))', opacity: 0.35 }}
-          formatter={(value: number) => [`${value} projets`, 'Réalisations']}
+          formatter={(value) => [`${value ?? 0} projets`, 'Réalisations']}
           contentStyle={{
             backgroundColor: 'hsl(var(--popover))',
             borderColor: 'hsl(var(--border))',
