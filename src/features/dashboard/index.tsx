@@ -1,12 +1,5 @@
 import { useState } from 'react'
-import {
-  Camera,
-  Video,
-  FileText,
-  Gauge,
-  RefreshCw,
-  ExternalLink,
-} from 'lucide-react'
+import { Camera, Video, FileText, Gauge, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -25,15 +18,14 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
 
-// Remplace par l'URL publique réelle du site vitrine Pix'nMotion (ex: https://pixnmotion.vercel.app)
-const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://pixnmotion.com'
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://www.pixnmotion.com'
 
 interface LighthouseScores {
   performance: number | null
   accessibility: number | null
   bestPractices: number | null
   seo: number | null
-  checkedAt: string | null
+  checkedAt: string
 }
 
 function getScoreColor(score: number | null) {
@@ -44,95 +36,27 @@ function getScoreColor(score: number | null) {
 }
 
 export function Dashboard() {
-  const [lighthouse, setLighthouse] = useState<LighthouseScores>({
+  const [lighthouse] = useState<LighthouseScores>({
     performance: 94,
     accessibility: 96,
     bestPractices: 95,
     seo: 92,
     checkedAt: 'Dernier relevé manuel',
   })
-  const [isAuditing, setIsAuditing] = useState(false)
-  const [auditError, setAuditError] = useState<string | null>(null)
 
-  const handleRunLighthouseAudit = async () => {
-    setIsAuditing(true)
-    setAuditError(null)
-
-    try {
-      const params = new URLSearchParams({
-        url: SITE_URL,
-        strategy: 'mobile',
-      })
-      params.append('category', 'PERFORMANCE')
-      params.append('category', 'ACCESSIBILITY')
-      params.append('category', 'BEST_PRACTICES')
-      params.append('category', 'SEO')
-
-      const res = await fetch(
-        `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`
-      )
-
-      if (!res.ok) {
-        const errorBody = await res.json().catch(() => null)
-        const apiMessage = errorBody?.error?.message
-        throw new Error(
-          apiMessage ||
-            `Réponse PageSpeed invalide (code ${res.status}). Vérifie que ${SITE_URL} est bien en ligne.`
-        )
-      }
-
-      const data = await res.json()
-      const categories = data?.lighthouseResult?.categories
-
-      if (!categories) {
-        throw new Error('Aucun score retourné par Lighthouse pour cette URL.')
-      }
-
-      const toScore = (val?: number) =>
-        typeof val === 'number' ? Math.round(val * 100) : null
-
-      setLighthouse({
-        performance: toScore(categories.performance?.score),
-        accessibility: toScore(categories.accessibility?.score),
-        bestPractices: toScore(categories['best-practices']?.score),
-        seo: toScore(categories.seo?.score),
-        checkedAt: new Date().toLocaleString('fr-FR'),
-      })
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Impossible d'exécuter l'audit en direct."
-      setAuditError(
-        `${message} Tu peux aussi ouvrir l'analyse complète via le bouton PageSpeed.`
-      )
-    } finally {
-      setIsAuditing(false)
-    }
-  }
+  const pageSpeedUrl = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(
+    SITE_URL
+  )}`
 
   const metrics = [
-    {
-      label: 'Performance',
-      value: lighthouse.performance,
-    },
-    {
-      label: 'Accessibilité',
-      value: lighthouse.accessibility,
-    },
-    {
-      label: 'Bonnes pratiques',
-      value: lighthouse.bestPractices,
-    },
-    {
-      label: 'SEO',
-      value: lighthouse.seo,
-    },
+    { label: 'Performance', value: lighthouse.performance },
+    { label: 'Accessibilité', value: lighthouse.accessibility },
+    { label: 'Bonnes pratiques', value: lighthouse.bestPractices },
+    { label: 'SEO', value: lighthouse.seo },
   ]
 
   return (
     <>
-      {/* ===== En-tête supérieur ===== */}
       <Header>
         <TopNav links={topNav} className='me-auto' />
         <Search />
@@ -141,7 +65,6 @@ export function Dashboard() {
         <ProfileDropdown />
       </Header>
 
-      {/* ===== Contenu principal ===== */}
       <Main>
         <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
           <div>
@@ -231,52 +154,32 @@ export function Dashboard() {
                     {lighthouse.seo !== null ? `${lighthouse.seo}/100` : '—'}
                   </div>
                   <p className='text-xs text-muted-foreground'>
-                    {lighthouse.checkedAt ?? 'Non vérifié'}
+                    {lighthouse.checkedAt}
                   </p>
                 </CardContent>
               </Card>
             </div>
 
-            {/* Bloc Visibilité Lighthouse */}
             <Card>
               <CardHeader className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
                 <div>
                   <CardTitle>Visibilité &amp; Audit Lighthouse</CardTitle>
                   <CardDescription>
-                    Scores de {SITE_URL} — {lighthouse.checkedAt ?? 'En attente'}
+                    Scores de {SITE_URL} — {lighthouse.checkedAt}
                   </CardDescription>
                 </div>
-                <div className='flex flex-wrap items-center gap-2'>
-                  <Button
-                    type='button'
-                    variant='outline'
-                    size='sm'
-                    onClick={handleRunLighthouseAudit}
-                    disabled={isAuditing}
+                <Button type='button' variant='outline' size='sm' asChild>
+                  <a
+                    href={pageSpeedUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
                   >
-                    <RefreshCw
-                      className={`mr-2 h-4 w-4 ${isAuditing ? 'animate-spin' : ''}`}
-                    />
-                    {isAuditing ? 'Analyse...' : 'Tester maintenant'}
-                  </Button>
-                  <Button type='button' variant='ghost' size='sm' asChild>
-                    <a
-                      href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(
-                        SITE_URL
-                      )}`}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                    >
-                      PageSpeed
-                      <ExternalLink className='ml-1.5 h-3.5 w-3.5' />
-                    </a>
-                  </Button>
-                </div>
+                    Ouvrir PageSpeed Insights
+                    <ExternalLink className='ml-1.5 h-3.5 w-3.5' />
+                  </a>
+                </Button>
               </CardHeader>
               <CardContent>
-                {auditError && (
-                  <p className='mb-4 text-xs text-amber-400'>{auditError}</p>
-                )}
                 <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
                   {metrics.map((item) => (
                     <div
@@ -310,9 +213,6 @@ export function Dashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent className='space-y-4'>
-                {auditError && (
-                  <p className='text-xs text-amber-400'>{auditError}</p>
-                )}
                 <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
                   {metrics.map((item) => (
                     <div
@@ -332,17 +232,15 @@ export function Dashboard() {
                     </div>
                   ))}
                 </div>
-                <Button
-                  type='button'
-                  onClick={handleRunLighthouseAudit}
-                  disabled={isAuditing}
-                >
-                  <RefreshCw
-                    className={`mr-2 h-4 w-4 ${isAuditing ? 'animate-spin' : ''}`}
-                  />
-                  {isAuditing
-                    ? 'Analyse en cours...'
-                    : 'Lancer un nouvel audit Lighthouse'}
+                <Button type='button' asChild>
+                  <a
+                    href={pageSpeedUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    Lancer un audit complet sur PageSpeed Insights
+                    <ExternalLink className='ml-1.5 h-4 w-4' />
+                  </a>
                 </Button>
               </CardContent>
             </Card>
@@ -362,24 +260,6 @@ const topNav = [
     title: "Vue d'ensemble",
     href: 'dashboard/overview',
     isActive: true,
-    disabled: false,
-  },
-  {
-    title: 'Portfolio',
-    href: 'dashboard/portfolio',
-    isActive: false,
-    disabled: false,
-  },
-  {
-    title: 'Devis',
-    href: 'dashboard/devis',
-    isActive: false,
-    disabled: true,
-  },
-  {
-    title: 'Paramètres',
-    href: 'dashboard/settings',
-    isActive: false,
     disabled: false,
   },
 ]
