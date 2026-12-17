@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Camera, Video, FileText, Gauge, ExternalLink } from 'lucide-react'
+import {
+  Camera,
+  Video,
+  FileText,
+  Gauge,
+  ExternalLink,
+  Sparkles,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -28,11 +35,18 @@ interface LighthouseScores {
   checkedAt: string
 }
 
-function getScoreColor(score: number | null) {
+function getScoreTextColor(score: number | null) {
   if (score === null) return 'text-muted-foreground'
-  if (score >= 90) return 'text-emerald-400'
-  if (score >= 50) return 'text-amber-400'
-  return 'text-red-400'
+  if (score >= 90) return 'text-emerald-500'
+  if (score >= 50) return 'text-amber-500'
+  return 'text-rose-500'
+}
+
+function getScoreBarColor(score: number | null) {
+  if (score === null) return 'bg-muted'
+  if (score >= 90) return 'bg-emerald-500'
+  if (score >= 50) return 'bg-amber-500'
+  return 'bg-rose-500'
 }
 
 export function Dashboard() {
@@ -66,14 +80,35 @@ export function Dashboard() {
       </Header>
 
       <Main>
-        <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
-          <div>
-            <h1 className='text-2xl font-bold tracking-tight'>
-              Tableau de bord — Pix&apos;nMotion
-            </h1>
-            <p className='text-sm text-muted-foreground'>
-              Suivi des contenus photo/vidéo, demandes de devis et visibilité du site.
-            </p>
+        {/* Bannière d'en-tête */}
+        <div className='mb-5 rounded-2xl border border-border/80 bg-gradient-to-r from-amber-500/10 via-card to-card p-5 shadow-sm'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='space-y-1'>
+              <div className='inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400'>
+                <Sparkles className='h-3.5 w-3.5' />
+                Espace Studio • Martinique
+              </div>
+              <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>
+                Tableau de bord — Pix&apos;nMotion
+              </h1>
+              <p className='text-sm text-muted-foreground'>
+                Pilotage des productions photo &amp; vidéo, demandes de devis et
+                visibilité web.
+              </p>
+            </div>
+
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='w-fit border-amber-500/30 hover:border-amber-500/60'
+              asChild
+            >
+              <a href={SITE_URL} target='_blank' rel='noopener noreferrer'>
+                Voir le site vitrine
+                <ExternalLink className='ml-1.5 h-3.5 w-3.5' />
+              </a>
+            </Button>
           </div>
         </div>
 
@@ -93,79 +128,93 @@ export function Dashboard() {
             </TabsList>
           </div>
 
-          <TabsContent value='overview' className='space-y-4'>
+          <TabsContent value='overview' className='space-y-5'>
+            {/* Cartes indicateurs */}
             <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-              <Card>
+              <Card className='border-border/80 transition-colors hover:border-amber-500/40'>
                 <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
                   <CardTitle className='text-sm font-medium'>
                     Projets Photo
                   </CardTitle>
-                  <Camera className='h-4 w-4 text-muted-foreground' />
+                  <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400'>
+                    <Camera className='h-4 w-4' />
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>—</div>
-                  <p className='text-xs text-muted-foreground'>
-                    À connecter à vos projets publiés
+                  <p className='mt-1 text-xs text-muted-foreground'>
+                    Galeries &amp; reportages publiés
                   </p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className='border-border/80 transition-colors hover:border-amber-500/40'>
                 <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
                   <CardTitle className='text-sm font-medium'>
                     Projets Vidéo &amp; Réseaux
                   </CardTitle>
-                  <Video className='h-4 w-4 text-muted-foreground' />
+                  <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400'>
+                    <Video className='h-4 w-4' />
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>—</div>
-                  <p className='text-xs text-muted-foreground'>
-                    YouTube, Instagram &amp; clips
+                  <p className='mt-1 text-xs text-muted-foreground'>
+                    YouTube, Instagram &amp; formats courts
                   </p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className='border-border/80 transition-colors hover:border-amber-500/40'>
                 <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
                   <CardTitle className='text-sm font-medium'>
                     Demandes de devis
                   </CardTitle>
-                  <FileText className='h-4 w-4 text-muted-foreground' />
+                  <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400'>
+                    <FileText className='h-4 w-4' />
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>—</div>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='mt-1 text-xs text-muted-foreground'>
                     Mariages, événements &amp; corporate
                   </p>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className='border-border/80 transition-colors hover:border-amber-500/40'>
                 <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
                   <CardTitle className='text-sm font-medium'>
                     Score SEO Lighthouse
                   </CardTitle>
-                  <Gauge className='h-4 w-4 text-muted-foreground' />
+                  <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'>
+                    <Gauge className='h-4 w-4' />
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div
-                    className={`text-2xl font-bold ${getScoreColor(lighthouse.seo)}`}
+                    className={`text-2xl font-bold ${getScoreTextColor(
+                      lighthouse.seo
+                    )}`}
                   >
                     {lighthouse.seo !== null ? `${lighthouse.seo}/100` : '—'}
                   </div>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='mt-1 text-xs text-muted-foreground'>
                     {lighthouse.checkedAt}
                   </p>
                 </CardContent>
               </Card>
             </div>
 
-            <Card>
-              <CardHeader className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+            {/* Bloc Visibilité Lighthouse avec jauges */}
+            <Card className='border-border/80 shadow-sm'>
+              <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                 <div>
-                  <CardTitle>Visibilité &amp; Audit Lighthouse</CardTitle>
+                  <CardTitle className='text-base sm:text-lg'>
+                    Visibilité &amp; Audit Lighthouse
+                  </CardTitle>
                   <CardDescription>
-                    Scores de {SITE_URL} — {lighthouse.checkedAt}
+                    {SITE_URL} • {lighthouse.checkedAt}
                   </CardDescription>
                 </div>
                 <Button type='button' variant='outline' size='sm' asChild>
@@ -180,24 +229,40 @@ export function Dashboard() {
                 </Button>
               </CardHeader>
               <CardContent>
-                <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
-                  {metrics.map((item) => (
-                    <div
-                      key={item.label}
-                      className='rounded-xl border border-border bg-card/50 p-4 text-center'
-                    >
-                      <p className='text-xs text-muted-foreground'>
-                        {item.label}
-                      </p>
-                      <p
-                        className={`mt-1 text-2xl font-bold ${getScoreColor(
-                          item.value
-                        )}`}
+                <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+                  {metrics.map((item) => {
+                    const widthPct =
+                      item.value !== null
+                        ? Math.max(0, Math.min(100, item.value))
+                        : 0
+                    return (
+                      <div
+                        key={item.label}
+                        className='rounded-xl border border-border/70 bg-muted/30 p-4'
                       >
-                        {item.value !== null ? `${item.value}` : '—'}
-                      </p>
-                    </div>
-                  ))}
+                        <div className='flex items-baseline justify-between'>
+                          <p className='text-xs font-medium text-muted-foreground'>
+                            {item.label}
+                          </p>
+                          <p
+                            className={`text-xl font-bold ${getScoreTextColor(
+                              item.value
+                            )}`}
+                          >
+                            {item.value !== null ? `${item.value}` : '—'}
+                          </p>
+                        </div>
+                        <div className='mt-3 h-2 w-full overflow-hidden rounded-full bg-muted'>
+                          <div
+                            className={`h-full rounded-full transition-all ${getScoreBarColor(
+                              item.value
+                            )}`}
+                            style={{ width: `${widthPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
                 </div>
               </CardContent>
             </Card>
@@ -223,7 +288,7 @@ export function Dashboard() {
                         {item.label}
                       </p>
                       <p
-                        className={`mt-1 text-3xl font-bold ${getScoreColor(
+                        className={`mt-1 text-3xl font-bold ${getScoreTextColor(
                           item.value
                         )}`}
                       >
