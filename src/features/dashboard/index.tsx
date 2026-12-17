@@ -25,8 +25,6 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
-import { Overview } from './components/overview'
-import { RecentSales } from './components/recent-sales'
 
 // Remplace par l'URL publique réelle du site vitrine Pix'nMotion
 const SITE_URL = 'https://pixnmotion.com'
@@ -227,7 +225,7 @@ export function Dashboard() {
               </Card>
             </div>
 
-            {/* Bloc Visibilité Lighthouse directement visible */}
+            {/* Bloc Visibilité Lighthouse */}
             <Card>
               <CardHeader className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
                 <div>
@@ -288,32 +286,6 @@ export function Dashboard() {
                 </div>
               </CardContent>
             </Card>
-
-            <div className='grid grid-cols-1 gap-4 lg:grid-cols-7'>
-              <Card className='col-span-1 lg:col-span-4'>
-                <CardHeader>
-                  <CardTitle>Activité mensuelle</CardTitle>
-                  <CardDescription>
-                    À relier aux données réelles de votre back-end
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className='ps-2'>
-                  <Overview />
-                </CardContent>
-              </Card>
-
-              <Card className='col-span-1 lg:col-span-3'>
-                <CardHeader>
-                  <CardTitle>Dernières demandes / activités</CardTitle>
-                  <CardDescription>
-                    Remplacez les données fictives dans recent-sales.tsx
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <RecentSales />
-                </CardContent>
-              </Card>
-            </div>
           </TabsContent>
 
           <TabsContent value='lighthouse' className='space-y-4'>
